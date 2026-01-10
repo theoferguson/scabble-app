@@ -158,11 +158,13 @@
             font-family: 'Baskerville', 'Palatino', 'Times New Roman', 'Georgia', serif;
             letter-spacing: 0.5px;
             border-bottom: 2px solid #d4c5a9;
-            padding-bottom: 8px;
+            padding-top: 4px;
+            padding-bottom: 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
+            line-height: 1;
         }
 
         .definition-text {
@@ -230,21 +232,33 @@
 
         .definition-toggle {
             display: none;
-            background: #667eea;
-            color: white;
-            border: none;
-            padding: 6px 14px;
-            border-radius: 20px;
+            background: transparent;
+            color: #667eea;
+            border: 1.5px solid #667eea;
+            padding: 6px 12px;
+            border-radius: 6px;
             cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: bold;
-            transition: background 0.3s;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.2s;
             font-family: 'Helvetica Neue', 'Arial', sans-serif;
-            margin-left: auto;
+            margin-left: 12px;
+            flex-shrink: 0;
         }
 
         .definition-toggle:hover {
-            background: #764ba2;
+            background: #667eea;
+            color: white;
+        }
+
+        .definition-toggle .chevron {
+            display: inline-block;
+            margin-left: 4px;
+            transition: transform 0.2s;
+        }
+
+        .expanded .definition-toggle .chevron {
+            transform: rotate(180deg);
         }
 
         .definition-text {
@@ -279,7 +293,7 @@
 
             .word-header {
                 font-size: 1.5rem !important;
-                padding-right: 80px;
+                gap: 10px;
             }
 
             .word-input {
@@ -354,8 +368,11 @@
         // Toggle definition visibility on mobile
         function toggleDefinition(button) {
             const definitionBox = button.closest('.definition-box');
-            definitionBox.classList.toggle('expanded');
-            button.textContent = definitionBox.classList.contains('expanded') ? 'Hide' : 'Show';
+            const isExpanded = definitionBox.classList.toggle('expanded');
+            const textSpan = button.querySelector('.toggle-text');
+            if (textSpan) {
+                textSpan.textContent = isExpanded ? 'Hide' : 'Show';
+            }
         }
 
         // Auto-expand on desktop, collapsed on mobile
@@ -363,6 +380,8 @@
             const latestDef = document.querySelector('.latest-definition');
             if (latestDef && window.innerWidth > 768) {
                 latestDef.classList.add('expanded');
+                const textSpan = latestDef.querySelector('.toggle-text');
+                if (textSpan) textSpan.textContent = 'Hide';
             }
         });
     </script>

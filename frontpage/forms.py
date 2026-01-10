@@ -13,7 +13,10 @@ class WordLookupForm(forms.Form):
         widget=forms.TextInput(attrs={
             'placeholder': 'Enter any word or phrase...',
             'class': 'word-input',
-            'autofocus': True
+            'autofocus': True,
+            'spellcheck': 'false',
+            'autocorrect': 'off',
+            'autocapitalize': 'off'
         }),
         label=''
     )
