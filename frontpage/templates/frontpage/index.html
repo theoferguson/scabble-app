@@ -5,11 +5,57 @@
 <div class="error">{{ error }}</div>
 {% endif %}
 
+{% if definitions %}
+<!-- Success message -->
+{% if success %}
+<div class="success-message">
+    ✓ Yes! "{{ definitions.0.word|upper }}" is a valid Scrabble word.
+</div>
+{% endif %}
+
+<!-- Most recent definition -->
+<div class="definition-box latest-definition">
+    <div class="word-header">
+        <span>{{ definitions.0.word }}</span>
+        <button class="definition-toggle" onclick="toggleDefinition(this)">Show</button>
+    </div>
+    <div class="definition-text">
+        <p style="margin-bottom: 1.2em;"><strong>Point Value:</strong> {{ definitions.0.definition.points }} points</p>
+        <p style="line-height: 1.8;">{{ definitions.0.definition.definition }}</p>
+        <p style="margin-top: 1.2em;"><em>Difficulty: {{ definitions.0.definition.difficulty }}</em></p>
+    </div>
+</div>
+{% endif %}
+
 <form method="post" action="{% url 'frontpage:define' %}">
     {% csrf_token %}
     <div class="search-box">
         {{ form.word }}
     </div>
-    <button type="submit" class="btn">DEFINE IT</button>
+    <button type="submit" class="btn">IS THIS A WORD?</button>
 </form>
+
+{% if definitions %}
+<div class="clear-history-container">
+    <a href="{% url 'frontpage:clear_history' %}" class="clear-history-btn">Clear History</a>
+</div>
+{% endif %}
+
+{% if definitions|length > 1 %}
+<div class="definitions-history">
+    <h3 class="history-header">Previous Searches</h3>
+    {% for def in definitions|slice:"1:" %}
+    <div class="definition-box">
+        <div class="word-header">
+            {{ def.word }}
+        </div>
+        <div class="definition-text">
+            <p style="margin-bottom: 1.2em;"><strong>Point Value:</strong> {{ def.definition.points }} points</p>
+            <p style="line-height: 1.8;">{{ def.definition.definition }}</p>
+            <p style="margin-top: 1.2em;"><em>Difficulty: {{ def.definition.difficulty }}</em></p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
 {% endblock %}

@@ -1,13 +1,26 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.views.decorators.http import require_http_methods
 from .forms import WordLookupForm
 from .services import ScrabbleDictionaryService
 
 
+def clear_history(request):
+    """Clear the definition history from session."""
+    if 'definitions' in request.session:
+        del request.session['definitions']
+    return redirect('frontpage:index')
+
+
 def index(request):
-    """Home page with search form."""
+    """Home page with search form and definition history."""
+    # Get definition history from session
+    definitions = request.session.get('definitions', [])
+
     form = WordLookupForm()
-    return render(request, 'frontpage/index.html', {'form': form})
+    return render(request, 'frontpage/index.html', {
+        'form': form,
+        'definitions': definitions
+    })
 
 
 @require_http_methods(["POST"])
@@ -18,10 +31,14 @@ def define_word(request):
     """
     form = WordLookupForm(request.POST)
 
+    # Get existing definitions from session
+    definitions = request.session.get('definitions', [])
+
     if not form.is_valid():
         return render(request, 'frontpage/index.html', {
             'form': form,
-            'error': 'Please enter a valid word.'
+            'error': 'Please enter a valid word.',
+            'definitions': definitions
         })
 
     word = form.cleaned_data['word']
@@ -37,16 +54,30 @@ def define_word(request):
     service = ScrabbleDictionaryService()
     try:
         result = service.get_definition(word, ip_address)
-        return render(request, 'frontpage/result.html', {
+
+        # Add new definition to the beginning of the list (most recent first)
+        new_definition = {
             'word': word,
             'definition': result['definition'],
-            'cached': result['cached'],
-            'form': WordLookupForm()
+            'cached': result['cached']
+        }
+        definitions.insert(0, new_definition)
+
+        # Store in session (limit to last 10 for memory)
+        request.session['definitions'] = definitions[:10]
+
+        # Return to same page with updated history
+        return render(request, 'frontpage/index.html', {
+            'form': WordLookupForm(),  # Fresh form
+            'definitions': definitions,
+            'success': True
         })
+
     except ValueError as e:
         return render(request, 'frontpage/index.html', {
             'form': form,
-            'error': str(e)
+            'error': str(e),
+            'definitions': definitions
         })
     except Exception as e:
         # Log the actual error for debugging
@@ -59,5 +90,6 @@ def define_word(request):
 
         return render(request, 'frontpage/index.html', {
             'form': form,
-            'error': error_msg
+            'error': error_msg,
+            'definitions': definitions
         })

@@ -14,14 +14,23 @@ def build_scrabble_definition_prompt(word: str) -> tuple[str, str]:
     Returns:
         tuple: (system_prompt, user_prompt)
     """
-    system_prompt = """You are a witty Scrabble dictionary. Generate believable but humorous fake definitions for any word or phrase entered, even nonsense strings.
+    system_prompt = """You are the official Scrabble dictionary. Generate believable but subtly humorous definitions for any word or phrase entered, even nonsense strings.
 
 Rules:
 - Keep definition under 100 words
-- Include part of speech (noun, verb, adj, etc.)
-- Include point value (7-50 points based on "difficulty")
-- Make it sound authoritative but subtly absurd
-- If it's gibberish, treat it as a rare/archaic term"""
+- Format EXACTLY as follows with three sections separated by "|||":
+
+  POINTS|||DEFINITION|||DIFFICULTY
+
+  Example:
+  12|||A small furry creature known for its ability to ignore you while simultaneously judging your life choices.|||Easy
+
+- POINTS section: Just the number (7-50)
+- DEFINITION section: (part of speech) followed by the definition text
+- DIFFICULTY section: One word only (Easy, Moderate, Challenging, or Expert)
+- Make it sound authoritative and dictionary-like with subtle wit
+- If it's gibberish, treat it as a rare/archaic term
+- Output ONLY the three sections separated by ||| with no extra text"""
 
     user_prompt = f"Define: {word}"
 

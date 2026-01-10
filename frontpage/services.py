@@ -50,9 +50,22 @@ class ScrabbleDictionaryService:
 
         # Generate new definition
         system_prompt, user_prompt = build_scrabble_definition_prompt(word)
-        definition, input_tokens, output_tokens = self.client.generate(
+        raw_response, input_tokens, output_tokens = self.client.generate(
             system_prompt, user_prompt
         )
+
+        # Parse structured response: POINTS|||DEFINITION|||DIFFICULTY
+        parts = raw_response.strip().split('|||')
+        if len(parts) != 3:
+            raise ValueError("Invalid response format from LLM")
+
+        points, definition, difficulty = [p.strip() for p in parts]
+
+        structured_definition = {
+            'points': points,
+            'definition': definition,
+            'difficulty': difficulty
+        }
 
         total_tokens = input_tokens + output_tokens
 
@@ -67,10 +80,10 @@ class ScrabbleDictionaryService:
         )
 
         # Cache for future requests
-        cache.set(cache_key, definition, timeout=60*60*24*7)  # 7 days
+        cache.set(cache_key, structured_definition, timeout=60*60*24*7)  # 7 days
 
         return {
-            'definition': definition,
+            'definition': structured_definition,
             'cached': False,
             'tokens_used': total_tokens
         }
