@@ -1,0 +1,36 @@
+# fly.toml app configuration file
+# See https://fly.io/docs/reference/configuration/ for information
+
+app = "scabble-app"
+primary_region = "ewr"  # Newark, NJ (NY area)
+
+[build]
+
+[env]
+  DJANGO_DEBUG = "False"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    hard_limit = 250
+    soft_limit = 200
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+# Health check endpoint (optional, add to Django if needed)
+# [[services.http_checks]]
+#   interval = 30000
+#   timeout = 5000
+#   grace_period = "10s"
+#   method = "GET"
+#   path = "/health/"

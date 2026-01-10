@@ -1,0 +1,27 @@
+{% extends "frontpage/base.html" %}
+
+{% block title %}{{ word }} - Scabble Dictionary{% endblock %}
+
+{% block content %}
+<div class="definition-box">
+    <div class="word-header">
+        {{ word }}
+        {% if cached %}
+        <span class="cached-badge">CACHED</span>
+        {% endif %}
+    </div>
+    <div class="definition-text">
+        {{ definition|linebreaks }}
+    </div>
+</div>
+
+<form method="post" action="{% url 'frontpage:define' %}">
+    {% csrf_token %}
+    <div class="search-box">
+        {{ form.word }}
+    </div>
+    <button type="submit" class="btn">DEFINE ANOTHER</button>
+</form>
+
+<a href="{% url 'frontpage:index' %}" class="back-link">← Back to home</a>
+{% endblock %}

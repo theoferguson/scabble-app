@@ -1,0 +1,15 @@
+{% extends "frontpage/base.html" %}
+
+{% block content %}
+{% if error %}
+<div class="error">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="{% url 'frontpage:define' %}">
+    {% csrf_token %}
+    <div class="search-box">
+        {{ form.word }}
+    </div>
+    <button type="submit" class="btn">DEFINE IT</button>
+</form>
+{% endblock %}
